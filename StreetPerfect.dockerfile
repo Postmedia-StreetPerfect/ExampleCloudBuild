@@ -25,7 +25,10 @@ WORKDIR /app
 COPY streetperfect.tar.gz .
 
 # extract to . - will create a StreetPerfect folder from tar extraction
-RUN tar -xvzf streetperfect.tar.gz
+#this fails on AWS 
+#RUN tar -xvzf streetperfect.tar.gz
+
+COPY StreetPerfect/* StreetPerfect/
 
 # copy in the latest database and index files
 WORKDIR /app/StreetPerfect/AddressAccuracy/DatabaseFiles/Canadian
