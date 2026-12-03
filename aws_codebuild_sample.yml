@@ -1,0 +1,68 @@
+version: 0.2
+
+# bmiller, StreetPerfect Dec 2026
+# This AWS codebuild script download the latest data & software from streetperfect.com
+# then builds the docker image for linux/amd64 and pushes it to your AWS ECR repo
+# The files expected to be pulled down (from your code repo) are:
+# sp_downloader.sh                  - this script downloads the latest database and index files from streetperfect.com
+# StreetPerfect.dockerfile          - this dockerfile builds the image, copies in the downloaded database and index files, and copies in your config files
+# appsettings.Production.json       - this file (from AWS Secret Manager) contains the production settings for the webapi application
+# StreetPerfectAddressAccuracy.Ini  - this file (from AWS Secret Manager) contains the configuration for the internal SP Server
+#
+
+env:
+  variables:
+    MY_REPO_NAME: 'sp-sample-repo'
+    #AWS_ACCOUNT_ID: 'your-account-id'
+    AWS_ACCOUNT_ID: '730335646602'
+    
+    # specify the architecture of the image to build amd64 or arm64
+    SP_ARCH: 'amd64'
+
+    # this is required for using docker build --secret
+    DOCKER_BUILDKIT: 1
+
+  secrets-manager:
+    # Pulls the secret value and assigns it to the SP_DOWNLOAD_KEY env var
+    SP_DOWNLOAD_KEY: "sp-sample-secrets:sp-download-key" 
+    # these should be 'plain text' (no key) secrets which would make them easier to manage
+    APPSETTINGS: "sp-sample-appsettings-secret" 
+    SPINI: "sp-sample-spini-secret" 
+
+phases:
+  pre_build:
+    commands:
+      # Logon to Amazon ECR...
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      # our repo image path in IMAGE var
+      - IMAGE=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$MY_REPO_NAME
+      - if [ "$SP_ARCH" == "arm64" ]; then SP_SRV_DL_KEY=server-lin-arm64; else SP_SRV_DL_KEY=server-lin-x64; fi
+
+      # here we download the latest database and index files from streetperfect.com using the SP_DOWNLOAD_KEY secret for authentication
+      # note that the downloader script requires jq and curl to be installed (which AWS Codebuild has by default)
+      - chmod +x sp_downloader.sh
+      - ./sp_downloader.sh "$SP_DOWNLOAD_KEY" "$SP_SRV_DL_KEY" "streetperfect.tar.gz"
+      - ./sp_downloader.sh "$SP_DOWNLOAD_KEY" "std-db" "StreetPerfect_Std.dbz"
+      - ./sp_downloader.sh "$SP_DOWNLOAD_KEY" "std-ind" "StreetPerfect_Std.indz"
+
+      # for nicer image tags we can add the data date, fetched from the spfileinfo.json file downloaded by the downloader script
+      # it's the form of YYYYYMM, the server version is the form AABBCC ie 120502 for 12.5.2
+      - SP_DB_DATE_TAG=$(jq -r ".[\"std-db\"].tag" "spfileinfo.json")
+      - SP_SRV_VER_TAG=$(jq -r ".[\"$SP_SRV_DL_KEY\"].tag" "spfileinfo.json")
+      - export SP_IMAGE_TAG="${SP_DB_DATE_TAG}-${SP_SRV_VER_TAG}-$SP_ARCH"
+
+  build:
+    commands:
+      # Pass the secrets using the env mappings option, note the id's appsettings and spini
+      # the secrets are mounted in /run/secrets/appsettings and /run/secrets/spini as files
+      - docker build --platform linux/$SP_ARCH  -t $IMAGE:$SP_IMAGE_TAG  -t $IMAGE:latest  --secret id=appsettings,src=APPSETTINGS  --secret id=spini,src=SPINI  -f StreetPerfect.dockerfile .
+
+  post_build:
+    commands:
+      # push the image to your AWS image repo (ECR)
+      - docker push --all-tags $IMAGE
+      # create an artifact to keep Cloudbuild happy
+      - printf '[{"name":"%s","imageUri":"%s"}]' $MY_REPO_NAME $IMAGE:latest > imagedefinitions.json
+
+artifacts:
+    files: imagedefinitions.json
