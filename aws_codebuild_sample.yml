@@ -17,7 +17,7 @@ env:
     AWS_ACCOUNT_ID: '730335646602'
     
     # specify the architecture of the image to build amd64 or arm64
-    SP_ARCH: 'arm64'
+    SP_ARCH: 'amd64'
 
     # this is required for using docker build --secret
     DOCKER_BUILDKIT: 1
@@ -37,7 +37,7 @@ phases:
       # our repo image path in IMAGE var
       - IMAGE=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$MY_REPO_NAME
       - echo Building the Docker image for linux/$SP_ARCH 
-      - if [[ "$SP_ARCH" == "arm64" ]]; then SP_SRV_DL_KEY=server-lin-arm64; else SP_SRV_DL_KEY=server-lin-x64; fi
+      - if [ "$SP_ARCH" = "arm64" ]; then SP_SRV_DL_KEY=server-lin-arm64; else SP_SRV_DL_KEY=server-lin-x64; fi
       - echo using dl api srv key= $SP_SRV_DL_KEY
     
       # here we download the latest database and index files from streetperfect.com using the SP_DOWNLOAD_KEY secret for authentication
