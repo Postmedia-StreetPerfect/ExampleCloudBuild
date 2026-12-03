@@ -62,6 +62,9 @@ phases:
 
   build:
     commands:
+      # extract the sp software, will create a StreetPerfect subdir
+      - tar -xvzf streetperfect.tar.gz
+      
       # Pass the secrets using the env mappings option, note the id's appsettings and spini
       # the secrets are mounted in /run/secrets/appsettings and /run/secrets/spini as files
       #- docker build --platform linux/$SP_ARCH  -t $IMAGE:$SP_IMAGE_TAG  -t $IMAGE:latest  --secret id=appsettings,src=appsettings  --secret id=spini,src=spini  -f StreetPerfect.dockerfile .
