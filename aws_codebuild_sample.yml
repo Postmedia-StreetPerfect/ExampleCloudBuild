@@ -17,7 +17,7 @@ env:
     AWS_ACCOUNT_ID: '730335646602'
     
     # specify the architecture of the image to build amd64 or arm64
-    SP_ARCH: 'amd64'
+    SP_ARCH: 'arm64'
 
     # this is required for using docker build --secret
     DOCKER_BUILDKIT: 1
