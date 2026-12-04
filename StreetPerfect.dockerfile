@@ -25,14 +25,19 @@ COPY streetperfect.tar.gz .
 #this fails on AWS 
 #RUN tar -xvzf streetperfect.tar.gz
 
-COPY StreetPerfect StreetPerfect/
+# minimal copy
+COPY StreetPerfect/AddressAccuracy/BatchDriverFiles StreetPerfect/AddressAccuracy/BatchDriverFiles/
+COPY StreetPerfect/AddressAccuracy/DatabaseFiles StreetPerfect/AddressAccuracy/DatabaseFiles/
+COPY StreetPerfect/AddressAccuracy/ServerFiles StreetPerfect/AddressAccuracy/ServerFiles/
+COPY StreetPerfect/AddressAccuracy/SharedFiles StreetPerfect/AddressAccuracy/SharedFiles/
+COPY StreetPerfect/WebApi/StreetPerfectWebApi StreetPerfect/WebApi/StreetPerfectWebApi/
 
 # copy in the latest database and index files
 WORKDIR /app/StreetPerfect/AddressAccuracy/DatabaseFiles/Canadian
 COPY StreetPerfect_Std.dbz .
 COPY StreetPerfect_Std.indz .
 
-# copy over the config files from the secrets mount
+# copy over YOUR config files from the secrets mount
 WORKDIR /app/StreetPerfect/WebApi/StreetPerfectWebApi
 RUN --mount=type=secret,id=appsettings cp /run/secrets/appsettings appsettings.Production.json && chmod 444 appsettings.Production.json
 
