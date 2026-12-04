@@ -18,6 +18,8 @@ env:
     
     # specify the architecture of the image to build amd64 or arm64
     SP_ARCH: 'amd64'
+    # either preprelease- or leave blank for prod
+    SP_PRERELEASE: 'prerelease-'
 
     # this is required for using docker build --secret
     DOCKER_BUILDKIT: 1
@@ -34,11 +36,11 @@ phases:
     commands:
       # Logon to Amazon ECR...
       - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
-      
+
       # our repo image path in IMAGE var
       - IMAGE=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$MY_REPO_NAME
       - echo Building the Docker image for linux/$SP_ARCH 
-      - if [ "$SP_ARCH" = "arm64" ]; then SP_SRV_DL_KEY=server-lin-arm64; else SP_SRV_DL_KEY=server-lin-x64; fi
+      - if [ "$SP_ARCH" = "arm64" ]; then SP_SRV_DL_KEY=${SP_PRERELEASE}server-lin-arm64; else SP_SRV_DL_KEY=${SP_PRERELEASE}server-lin-x64; fi
       - echo using dl api srv key= $SP_SRV_DL_KEY
       - uname -m
     
