@@ -16,9 +16,6 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y libzip5 libterm-r
 
 # BUILD layer
 FROM base AS build
-ENV BASE_URL=https://api.streetperfect.com/api/download
-# only curl required for build
-RUN apt-get install -y curl
 WORKDIR /app
  
 # copy in the streetperfect linux server software (must be the correct arch! x64 or arm64)
@@ -28,7 +25,7 @@ COPY streetperfect.tar.gz .
 #this fails on AWS 
 #RUN tar -xvzf streetperfect.tar.gz
 
-COPY StreetPerfect/* StreetPerfect/
+COPY StreetPerfect StreetPerfect/
 
 # copy in the latest database and index files
 WORKDIR /app/StreetPerfect/AddressAccuracy/DatabaseFiles/Canadian
