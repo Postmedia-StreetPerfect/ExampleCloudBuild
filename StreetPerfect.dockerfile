@@ -26,7 +26,6 @@ COPY streetperfect.tar.gz .
 #RUN tar -xvzf streetperfect.tar.gz
 
 # minimal copy
-COPY StreetPerfect/AddressAccuracy/BatchDriverFiles StreetPerfect/AddressAccuracy/BatchDriverFiles/
 COPY StreetPerfect/AddressAccuracy/DatabaseFiles StreetPerfect/AddressAccuracy/DatabaseFiles/
 COPY StreetPerfect/AddressAccuracy/ServerFiles StreetPerfect/AddressAccuracy/ServerFiles/
 COPY StreetPerfect/AddressAccuracy/SharedFiles StreetPerfect/AddressAccuracy/SharedFiles/
