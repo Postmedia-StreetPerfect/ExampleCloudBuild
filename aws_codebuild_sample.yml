@@ -34,6 +34,7 @@ phases:
     commands:
       # Logon to Amazon ECR...
       - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      
       # our repo image path in IMAGE var
       - IMAGE=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$MY_REPO_NAME
       - echo Building the Docker image for linux/$SP_ARCH 
@@ -64,11 +65,10 @@ phases:
     commands:
       # extract the sp software, will create a StreetPerfect subdir
       - tar -xvzf streetperfect.tar.gz
-      
+
       # Pass the secrets using the env mappings option, note the id's appsettings and spini
       # the secrets are mounted in /run/secrets/appsettings and /run/secrets/spini as files
-      #- docker build --platform linux/$SP_ARCH  -t $IMAGE:$SP_IMAGE_TAG  -t $IMAGE:latest  --secret id=appsettings,src=appsettings  --secret id=spini,src=spini  -f StreetPerfect.dockerfile .
-      - docker build -t $IMAGE:$SP_IMAGE_TAG  -t $IMAGE:latest  --secret id=appsettings,src=appsettings  --secret id=spini,src=spini  -f StreetPerfect.dockerfile .
+      - docker build --platform linux/$SP_ARCH  -t $IMAGE:$SP_IMAGE_TAG  -t $IMAGE:latest  --secret id=appsettings,src=appsettings  --secret id=spini,src=spini  -f StreetPerfect.dockerfile .
 
   post_build:
     commands:
