@@ -82,7 +82,8 @@ if [[ -n "$3" ]]; then
 fi
 
 
-delete_file_if_older_than "$SP_FILE_INFO_JSON" 60
+#delete_file_if_older_than "$SP_FILE_INFO_JSON" 60
+rm -f "$SP_FILE_INFO_JSON"
 
 # check if our file info json exists
 if [[ ! -s "$SP_FILE_INFO_JSON" ]]; then
