@@ -1,4 +1,4 @@
-# this dockerfile builds the StreetPerfect api server
+# this dockerfile builds the StreetPerfect web api server
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute AS base
 
@@ -8,22 +8,13 @@ EXPOSE 8100
 
 # only requirement for SP server is libzip, for Ubuntu (24.04 LTS) this is the libzip4 package
 # I alweays run upgrade, it's up to you
-# for noble
-#RUN apt-get update && apt-get upgrade -y && apt-get install -y libgssapi-krb5-2 curl libzip4
-
 # FOR resolute, libterm-readline-gnu-perl prevents some whatever apt error
 RUN apt-get update && apt-get upgrade -y && apt-get install -y libzip5 libterm-readline-gnu-perl
+
 
 # BUILD layer
 FROM base AS build
 WORKDIR /app
- 
-# copy in the streetperfect linux server software (must be the correct arch! x64 or arm64)
-COPY streetperfect.tar.gz .
-
-# extract to . - will create a StreetPerfect folder from tar extraction
-#this fails on AWS 
-#RUN tar -xvzf streetperfect.tar.gz
 
 # minimal copy
 COPY StreetPerfect/AddressAccuracy/DatabaseFiles StreetPerfect/AddressAccuracy/DatabaseFiles/
@@ -31,7 +22,7 @@ COPY StreetPerfect/AddressAccuracy/ServerFiles StreetPerfect/AddressAccuracy/Ser
 COPY StreetPerfect/AddressAccuracy/SharedFiles StreetPerfect/AddressAccuracy/SharedFiles/
 COPY StreetPerfect/WebApi/StreetPerfectWebApi StreetPerfect/WebApi/StreetPerfectWebApi/
 
-# copy in the latest database and index files
+# copy in the latest database and index files downlaoded in the host build script
 WORKDIR /app/StreetPerfect/AddressAccuracy/DatabaseFiles/Canadian
 COPY StreetPerfect_Std.dbz .
 COPY StreetPerfect_Std.indz .
