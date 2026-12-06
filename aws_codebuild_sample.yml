@@ -54,7 +54,7 @@ phases:
       - ../sp_downloader.sh "$SP_DOWNLOAD_KEY" "$SP_SRV_DL_KEY" "streetperfect.tar.gz"
       - ../sp_downloader.sh "$SP_DOWNLOAD_KEY" "std-db" "StreetPerfect_Std.dbz"
       - ../sp_downloader.sh "$SP_DOWNLOAD_KEY" "std-ind" "StreetPerfect_Std.indz"
-      - cd ..
+      
       # for nicer image tags we can add the data date, fetched from the spfileinfo.json file downloaded by the downloader script
       # it's the form of YYYYYMM, the server version is the form AABBCC ie 120502 for 12.5.2
       - SP_DB_DATE_TAG=$(jq -r ".[\"std-db\"].tag" "spfileinfo.json")
@@ -73,7 +73,7 @@ phases:
 
       # Pass the secrets using the env mappings option, note the id's appsettings and spini
       # the secrets are mounted in /run/secrets/appsettings and /run/secrets/spini as files
-      - docker build --platform linux/$SP_ARCH  -t $IMAGE:$SP_IMAGE_TAG  -t $IMAGE:latest  --secret id=appsettings,src=appsettings  --secret id=spini,src=spini  -f StreetPerfect.dockerfile .
+      - cd .. &&  docker build --platform linux/$SP_ARCH  -t $IMAGE:$SP_IMAGE_TAG  -t $IMAGE:latest  --secret id=spfiles/appsettings,src=spfiles/appsettings  --secret id=spini,src=spini  -f StreetPerfect.dockerfile .
 
   post_build:
     commands:
