@@ -23,7 +23,7 @@ SP_OUT_FILENAME=
 
 
 # add --ssl-no-revoke to the curl opts if you are getting SSL errors (usually caused by YOUR firewall packet inspection)
-CURL_OPTS="--no-progress-meter"
+CURL_OPTS="--no-progress-meter --create-dirs"
 
 # terminate script if bad hash found - always checks hashes even if No
 CHECK_HASHES="Yes"

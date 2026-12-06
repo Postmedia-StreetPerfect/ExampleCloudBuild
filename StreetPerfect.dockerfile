@@ -2,6 +2,7 @@
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute AS base
 
+ARG SP_FILES_DIR=spfiles
 # ASPNETCORE_URLS is used by the webapi to specifiy the HTTP port to listen on - currently 8100
 ENV ASPNETCORE_URLS=http://+:8100
 EXPOSE 8100
@@ -14,18 +15,19 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y libzip5 libterm-r
 
 # BUILD layer
 FROM base AS build
+ARG SP_FILES_DIR
 WORKDIR /app
 
 # minimal copy
-COPY StreetPerfect/AddressAccuracy/DatabaseFiles StreetPerfect/AddressAccuracy/DatabaseFiles/
-COPY StreetPerfect/AddressAccuracy/ServerFiles StreetPerfect/AddressAccuracy/ServerFiles/
-COPY StreetPerfect/AddressAccuracy/SharedFiles StreetPerfect/AddressAccuracy/SharedFiles/
-COPY StreetPerfect/WebApi/StreetPerfectWebApi StreetPerfect/WebApi/StreetPerfectWebApi/
+COPY ${SP_FILES_DIR}/StreetPerfect/AddressAccuracy/DatabaseFiles StreetPerfect/AddressAccuracy/DatabaseFiles/
+COPY ${SP_FILES_DIR}/StreetPerfect/AddressAccuracy/ServerFiles StreetPerfect/AddressAccuracy/ServerFiles/
+COPY ${SP_FILES_DIR}/StreetPerfect/AddressAccuracy/SharedFiles StreetPerfect/AddressAccuracy/SharedFiles/
+COPY ${SP_FILES_DIR}/StreetPerfect/WebApi/StreetPerfectWebApi StreetPerfect/WebApi/StreetPerfectWebApi/
 
 # copy in the latest database and index files downlaoded in the host build script
 WORKDIR /app/StreetPerfect/AddressAccuracy/DatabaseFiles/Canadian
-COPY StreetPerfect_Std.dbz .
-COPY StreetPerfect_Std.indz .
+COPY ${SP_FILES_DIR}/StreetPerfect_Std.dbz .
+COPY ${SP_FILES_DIR}/StreetPerfect_Std.indz .
 
 # copy over YOUR config files from the secrets mount
 WORKDIR /app/StreetPerfect/WebApi/StreetPerfectWebApi

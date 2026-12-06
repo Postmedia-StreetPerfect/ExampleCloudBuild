@@ -6,6 +6,8 @@ version: 0.2
 # The files expected to be pulled down (from your code repo) are:
 # sp_downloader.sh                  - this script downloads the latest database and index files from streetperfect.com
 # StreetPerfect.dockerfile          - this dockerfile builds the image, copies in the downloaded database and index files, and copies in your config files
+
+# From secrets manager:
 # appsettings.Production.json       - this file (from AWS Secret Manager) contains the production settings for the webapi application
 # StreetPerfectAddressAccuracy.Ini  - this file (from AWS Secret Manager) contains the configuration for the internal SP Server
 #
@@ -24,7 +26,7 @@ env:
     DOCKER_BUILDKIT: 1
 
   secrets-manager:
-    # you can make this an env var above, I wouldn't consider an aws account id public as a security breach - but muh
+    # you can make this an env var above, I just didn't want mine public
     AWS_ACCOUNT_ID: "sp-sample-secrets:my-account-id"
     # Pulls the secret value and assigns it to the SP_DOWNLOAD_KEY env var
     SP_DOWNLOAD_KEY: "sp-sample-secrets:sp-download-key" 
