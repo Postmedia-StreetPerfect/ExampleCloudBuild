@@ -50,11 +50,11 @@ phases:
       # here we download the latest database and index files from streetperfect.com using the SP_DOWNLOAD_KEY secret for authentication
       # note that the downloader script requires jq and curl to be installed (which AWS Codebuild has by default)
     
-      - chmod +x sp_downloader.sh
-      - ./sp_downloader.sh "$SP_DOWNLOAD_KEY" "$SP_SRV_DL_KEY" "streetperfect.tar.gz"
-      - ./sp_downloader.sh "$SP_DOWNLOAD_KEY" "std-db" "StreetPerfect_Std.dbz"
-      - ./sp_downloader.sh "$SP_DOWNLOAD_KEY" "std-ind" "StreetPerfect_Std.indz"
-
+      - chmod +x sp_downloader.sh && mkdir spfiles && cd spfiles
+      - ../sp_downloader.sh "$SP_DOWNLOAD_KEY" "$SP_SRV_DL_KEY" "streetperfect.tar.gz"
+      - ../sp_downloader.sh "$SP_DOWNLOAD_KEY" "std-db" "StreetPerfect_Std.dbz"
+      - ../sp_downloader.sh "$SP_DOWNLOAD_KEY" "std-ind" "StreetPerfect_Std.indz"
+      - cd ..
       # for nicer image tags we can add the data date, fetched from the spfileinfo.json file downloaded by the downloader script
       # it's the form of YYYYYMM, the server version is the form AABBCC ie 120502 for 12.5.2
       - SP_DB_DATE_TAG=$(jq -r ".[\"std-db\"].tag" "spfileinfo.json")
