@@ -73,7 +73,7 @@ phases:
 
       # Pass the secrets using the env mappings option, note the id's appsettings and spini
       # the secrets are mounted in /run/secrets/appsettings and /run/secrets/spini as files
-      - docker build --platform linux/$SP_ARCH --build-arg SP_FILES_DIR=.  -t $IMAGE:$SP_IMAGE_TAG  -t $IMAGE:latest  --secret id=appsettings,src=spfiles/appsettings  --secret id=spini,src=spfiles/spini  -f StreetPerfect.dockerfile .
+      - docker build --platform linux/$SP_ARCH -t $IMAGE:$SP_IMAGE_TAG  -t $IMAGE:latest  --secret id=appsettings,src=appsettings  --secret id=spini,src=spini  -f StreetPerfect.dockerfile .
 
   post_build:
     commands:

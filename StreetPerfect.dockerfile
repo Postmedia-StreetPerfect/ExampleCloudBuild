@@ -2,7 +2,7 @@
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute AS base
 
-ARG SP_FILES_DIR=spfiles
+ARG SP_FILES_DIR
 # ASPNETCORE_URLS is used by the webapi to specifiy the HTTP port to listen on - currently 8100
 ENV ASPNETCORE_URLS=http://+:8100
 EXPOSE 8100
