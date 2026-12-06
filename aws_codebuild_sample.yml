@@ -45,7 +45,7 @@ phases:
       - echo Building the Docker image for linux/$SP_ARCH 
       - if [ "$SP_ARCH" = "arm64" ]; then SP_SRV_DL_KEY=${SP_PRERELEASE}server-lin-arm64; else SP_SRV_DL_KEY=${SP_PRERELEASE}server-lin-x64; fi
       - echo using dl api srv key= $SP_SRV_DL_KEY
-      - uname -m
+      - uname -m && pwd
     
       # here we download the latest database and index files from streetperfect.com using the SP_DOWNLOAD_KEY secret for authentication
       # note that the downloader script requires jq and curl to be installed (which AWS Codebuild has by default)
@@ -73,7 +73,7 @@ phases:
 
       # Pass the secrets using the env mappings option, note the id's appsettings and spini
       # the secrets are mounted in /run/secrets/appsettings and /run/secrets/spini as files
-      - cd .. &&  docker build --platform linux/$SP_ARCH  -t $IMAGE:$SP_IMAGE_TAG  -t $IMAGE:latest  --secret id=spfiles/appsettings,src=spfiles/appsettings  --secret id=spini,src=spini  -f StreetPerfect.dockerfile .
+      - cd .. &&  docker build --platform linux/$SP_ARCH  -t $IMAGE:$SP_IMAGE_TAG  -t $IMAGE:latest  --secret id=appsettings,src=spfiles/appsettings  --secret id=spini,src=spfiles/spini  -f StreetPerfect.dockerfile .
 
   post_build:
     commands:
