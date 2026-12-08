@@ -31,7 +31,7 @@ set SP_FILES_DIR=spfiles
 set DOCKERFILE=StreetPerfect.dockerfile
 
 set APPSETTINGS=%SP_FILES_DIR%\appsettings.Production.json
-set SPINI=%SP_FILES_DIR%\StreetPerfectAddressAccuracy_docker.Ini
+set SPINI=%SP_FILES_DIR%\StreetPerfectAddressAccuracy.Ini
 
 set image=sp-webapi-test
 set image_latest=%image%:latest
