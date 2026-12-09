@@ -19,7 +19,7 @@ env:
     
     # specify the architecture of the image to build amd64 or arm64
     SP_ARCH: 'amd64'
-    # either preprelease- or leave blank for prod
+    # either prerelease- or leave blank for prod
     SP_PRERELEASE: 'prerelease-'
 
     # this is required for using docker build --secret
